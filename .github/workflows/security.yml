@@ -40,4 +40,4 @@ jobs:
     # Pinned to a commit, as every action here is, so a moved v1 tag cannot
     # change what runs; the same pin as luthersystems/elps, and Dependabot
     # (.github/dependabot.yml) moves it.
-    uses: luthersystems/.github/.github/workflows/security.yml@4e8bf04a35502684326dbb61d74b770dde397024 # v1.10.0
+    uses: luthersystems/.github/.github/workflows/security.yml@58119c277d6b58ecca7f7436429fabd29541b968 # v1.10.1
