@@ -32,4 +32,16 @@ provider "google" {
   project                     = var.cloud_provider == "gcp" ? var.gcp_project_id : null
   region                      = var.cloud_provider == "gcp" ? var.gcp_region : null
   impersonate_service_account = var.cloud_provider == "gcp" && var.gcp_impersonate_service_account != "" ? var.gcp_impersonate_service_account : null
+
+  # Billing labels on every labelled resource this stage makes (the state
+  # bucket among them). A GCP project can hold more than one InsideOut stack,
+  # and Luther's own test stacks share insideout-477120 with Anvil, so the
+  # labels are how the billing report tells what a cost belongs to:
+  # app=insideout for anything InsideOut made, project=<short_project_id>
+  # for the stack, the same key and value the presets put on the stack's
+  # resources.
+  default_labels = {
+    app     = "insideout"
+    project = var.short_project_id
+  }
 }
