@@ -32,4 +32,20 @@ provider "google" {
   project                     = var.cloud_provider == "gcp" ? var.gcp_project_id : null
   region                      = var.cloud_provider == "gcp" ? var.gcp_region : null
   impersonate_service_account = var.cloud_provider == "gcp" && var.gcp_impersonate_service_account != "" ? var.gcp_impersonate_service_account : null
+
+  # Billing labels on every labelled resource this stage makes (the state
+  # bucket among them). A GCP project can hold several InsideOut stacks and
+  # other workloads, and a label is the only way the billing report can tell
+  # their costs apart. managed-by=insideout is the label the composer puts on
+  # the stack's own resources, and project is the stack's composer project
+  # name (io-<session>), the same value the presets label with, so one filter
+  # selects everything InsideOut made and one group-by splits it per stack.
+  # app=insideout matches the label InsideOut's own services use. A stack
+  # from before stack_project existed falls back to short_project_id. Label
+  # values allow only lowercase letters, digits, '-' and '_'.
+  default_labels = {
+    app        = "insideout"
+    managed-by = "insideout"
+    project    = substr(replace(lower(var.stack_project != "" ? var.stack_project : var.short_project_id), "/[^a-z0-9_-]/", "_"), 0, 63)
+  }
 }
