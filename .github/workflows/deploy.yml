@@ -65,7 +65,7 @@ jobs:
           lfs: true
           path: runs/${{ github.run_number }}
       - name: Configure AWS Credentials with OIDC
-        uses: aws-actions/configure-aws-credentials@45666896f5d8e0f10ae255413f3a4cdd03bdc8f5 # v6.3.1
+        uses: aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739 # v6.3.3
         with:
           role-to-assume: ${{ vars.AWS_ROLE_ARN }} # Read AWS role from repository variable
           aws-region: ${{ vars.AWS_REGION || 'us-west-2' }} # Read AWS region from repository variable
