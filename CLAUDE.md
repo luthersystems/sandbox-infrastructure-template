@@ -44,6 +44,8 @@ resource "google_thing" "x" { count = local.is_gcp ? 1 : 0 }
 Playbooks in `ansible/playbooks/`. Key ones: `app.yaml`, `site.yaml`, `k8s-setup.yaml`, `dlt-provision.yaml`.
 Variables in `ansible/vars/` and `ansible/inventories/default/group_vars/all/`.
 
+`ansible/vars/fabric_network_vars.yaml` completes the private data collections of `fabric.yaml` (`fabric_collections_base64`, which the plays pass to `k8s_fabric_cli`): it adds `connectorhub` when a project's file lacks it. The builder writes `fabric.yaml` once per project, and substrate needs the new collection (substrate#1298), so without this each existing project would need a change by hand. `tests/test-fabric-collections.sh` pins it.
+
 ### Shell Utilities
 
 `shell_utils.sh` provides: cloud provider detection (`getCloudProvider`, `isAWS`, `isGCP`), GCP credential management (`setupCloudEnv`/`cleanupCloudEnv`), the `marsInfra` call to the mars `infra-*` commands that hold every -infra repo git step (luthersystems/mars `docs/infra-repo.md`), and tfvar access (`getTfVar`, `mustGetTfVar`).
