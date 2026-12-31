@@ -42,5 +42,5 @@
       k8s_fabric_cli_crypto_config_secret_name: fabric-crypto-config
       k8s_fabric_cli_channel_artifacts: "{{k8s_fabric_channel_artifacts}}"
       k8s_fabric_cli_channel_artifacts_configmap_name: fabric-channel-artifacts
-      k8s_fabric_cli_collections: "{{k8s_fabric_collections}}"
+      k8s_fabric_cli_collections: "{{fabric_collections_base64}}"
       k8s_fabric_cli_collections_configmap_name: fabric-collections

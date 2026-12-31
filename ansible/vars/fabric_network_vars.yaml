@@ -8,3 +8,23 @@ k8s_fabric_peer_org_size: "{{ num_peers }}"
 k8s_fabric_network_azs: "{{ eks_cluster_azs }}"
 
 k8s_fabric_peer_chaincode_invoke_timeout: 5s
+
+# The private data collections of the chaincode definition. fabric.yaml has
+# them in base64 (k8s_fabric_collections), as fabric-network-builder wrote it
+# when the project was created; the builder keeps the files of an existing
+# network. Substrate needs the collection "connectorhub" from the release with
+# luthersystems/substrate#1298 on, for the requests to Connector Hub. So add it
+# here, as a copy of "private", when fabric.yaml lacks it: then no project
+# needs a change by hand before it moves to that substrate.
+#
+# The channel gets the collection with the next new
+# substrate_chaincode_version, because mars commits a definition once per
+# version. Fabric cannot take a collection out again, so keep this.
+fabric_collections_generated: "{{ k8s_fabric_collections | b64decode | from_json }}"
+fabric_collections_missing: "{{ ['connectorhub'] | difference(fabric_collections_generated | map(attribute='name') | list) }}"
+fabric_collections: >-
+  {{ fabric_collections_generated
+     + (fabric_collections_generated | selectattr('name', 'equalto', 'private')
+        | map('combine', {'name': 'connectorhub'}) | list
+        if fabric_collections_missing else []) }}
+fabric_collections_base64: "{{ fabric_collections | to_nice_json(sort_keys=False) | b64encode }}"
