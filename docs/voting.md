@@ -41,6 +41,30 @@ version. The crypto material in `fabric.yaml` must have the organizations, and
 the channel must have them as members. These plays do not add a member to a
 channel.
 
+## A separate operator for each organization
+
+Each operator has its own repository made from this one, its own cluster, and a
+`fabric.yaml` with only its own organization's private keys. The certificates of
+the other organizations must be in it, because the peers and the gateway check
+them.
+
+| Setting | The operator with the orderers | Each other operator |
+| --- | --- | --- |
+| `org_names` | `[org1]` | its own, such as `[org2]` |
+| `fabric_network_org_names` | `[org1, org2, org3]` | the same |
+| `num_orderers` | as today | `0` |
+
+`fabric_endorsement_policy`, the collections and `substrate_version` must be
+equal in every repository, or the chaincode definitions do not match.
+
+The names of the peers and orderers, such as `peer0.org2.<domain>`, must resolve
+in each cluster, and ports 7051 and 7050 must be open between them.
+
+The operator with the orderers deploys first. Each deploy then stops with
+`WAITING FOR OTHER OPERATORS, not an error` until the last one has approved the
+chaincode. After that, each of the others runs the same deploy once more. A new
+`substrate_version` works the same way.
+
 ## Turn it on
 
 1. Update this repository, with a mars version that has the voting roles.
@@ -53,8 +77,9 @@ channel.
 5. Set `phylum_vote_charter` and run `phylum_vote.yaml` with the action
    `propose-charter`. It prints the ID of the proposal.
 6. Run `phylum_vote.yaml` with `accept-charter` and that ID for each
-   organization that the charter names, and for the first organization. The
-   last one turns voting on.
+   organization that the charter names, and for the admin organization: the one
+   whose deploy installed the first phylum version. The last one turns voting
+   on.
 
 `propose-end`, and then `accept-charter` by enough votes, turns it off.
 
@@ -125,6 +150,6 @@ VOTE_ORG=org2 VOTE_VERSION=v1.4.0 VOTE_FINGERPRINT=sha512-3a5a... \
 Who can run the Deploy workflow with an organization's keys can vote for that
 organization. While one operator holds the keys of every organization, the vote
 is a record of who approved, and not a check on the operator. When each
-organization has its own operator, each one has a repository with its own keys,
-sets `org_names` to its own organization and `fabric_network_org_names` to all
-of them, and runs these playbooks for itself.
+organization has its own operator, each one runs these playbooks from its own
+repository. Any of them can deploy a phylum version, and only one needs to
+finish the release: the deploys of the others then find it live.
