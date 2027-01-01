@@ -68,7 +68,9 @@ MOCK_MARS="$WORKDIR/mock-mars.sh"
 
 # Default: no drift, empty outputs
 echo '{"resource_drift": []}' > "$TF_SHOW_OUTPUT"
-echo '{"vpc_id": {"value": "vpc-123"}}' > "$TF_OUTPUT_JSON"
+# As terraform writes it: each output says whether it is sensitive. mars masks
+# the value of an output that does not say so (mars#382).
+echo '{"vpc_id": {"sensitive": false, "type": "string", "value": "vpc-123"}}' > "$TF_OUTPUT_JSON"
 
 # Mock terraform
 cat > "$MOCK_BIN/terraform" <<OUTER

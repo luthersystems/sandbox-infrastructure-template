@@ -44,6 +44,8 @@ resource "google_thing" "x" { count = local.is_gcp ? 1 : 0 }
 Playbooks in `ansible/playbooks/`. Key ones: `app.yaml`, `site.yaml`, `k8s-setup.yaml`, `dlt-provision.yaml`.
 Variables in `ansible/vars/` and `ansible/inventories/default/group_vars/all/`.
 
+`ansible/phyla/app-<version>.zip` is the phylum of the luthersystems/sandbox release `<version>`. `fabric_init.yaml` installs `app-{{ app_version }}.zip`, and ui-core sets `app_version` for a new project (`defaultAppVersion`), which also picks the image `luthersystems/oracle:<version>`. So add the zip here before ui-core moves to a sandbox release, or a new network stops at `dlt-provision`. Build it from the release's `phylum/*.lisp`, with `LUTHER_PROJECT_VERSION` and `LUTHER_PROJECT_BUILD_ID` in `main.lisp` replaced, as sandbox's `common.phylum.mk` does. Keep the older zips: a project keeps the version in its `env.yaml`.
+
 `ansible/vars/fabric_network_vars.yaml` completes the private data collections of `fabric.yaml` (`fabric_collections_base64`, which the plays pass to `k8s_fabric_cli`): it adds `connectorhub` when a project's file lacks it. The builder writes `fabric.yaml` once per project, and substrate needs the new collection (substrate#1298), so without this each existing project would need a change by hand. `tests/test-fabric-collections.sh` pins it.
 
 ### Shell Utilities
