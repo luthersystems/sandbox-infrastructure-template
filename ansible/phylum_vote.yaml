@@ -1,0 +1,65 @@
+---
+# One organization's part in the vote on the phylum version (docs/voting.md).
+# With no VOTE_ACTION it shows what is live and what is proposed.
+#
+# The values come from the environment because mars ansible-playbook takes no
+# extra vars. The mars wrapper passes them on, and the Deploy workflow has an
+# input for each.
+#
+# VOTE_ORG has no "all": a run votes for one organization, so that each
+# organization's approval is its own act, also where one operator holds the
+# keys of several.
+- name: Vote on the phylum version
+  gather_facts: true
+  hosts: tag_Component_bastion
+  become: no
+  become_user: root
+  vars_files:
+    - vars/common.yaml
+    - vars/fabric_network_vars.yaml
+    - vars/phylum_vars.yaml
+    - vars/phylum_vote_vars.yaml
+  tasks:
+    - name: This repository has the organization's keys
+      assert:
+        that: vote_org in (fabric_orgs | map(attribute='name') | list)
+        quiet: true
+        fail_msg: >-
+          VOTE_ORG is {{ vote_org }}, and this repository deploys
+          {{ fabric_orgs | map(attribute='name') | join(', ') }}.
+
+    # The pod that signs. org1's is the one that a deploy uses. Another
+    # organization's holds only its own keys.
+    - name: The organization's shiroclient CLI runs
+      include_role:
+        name: shiroclient_cli
+      vars:
+        shiroclient_cli_k8s_namespace: "{{ vote_namespace }}"
+        shiroclient_cli_org: "{{ vote_org }}"
+        shiroclient_cli_msp: "{{ vote_org | capitalize }}MSP"
+        shiroclient_cli_keep_keys_only_for_org: >-
+          {{ '' if vote_org == fabric_orgs[0].name else vote_org ~ '.' ~ k8s_fabric_network_domain_root }}
+        shiroclient_cli_license: "{{ substrate_license }}"
+        shiroclient_cli_crypto_config: "{{ k8s_fabric_crypto_config }}"
+        shiroclient_cli_bootstrap_yaml: "{{ app_bootstrap_yaml }}"
+        # Only a proposal needs the code of another version than this
+        # commit's.
+        shiroclient_cli_phylum_version: "{{ vote_version if vote_action == 'propose' else phylum_version }}"
+        shiroclient_cli_phylum_zip_base64: >-
+          {{ lookup('file', 'phyla/app-' ~ vote_version ~ '.zip') | b64encode
+             if vote_action == 'propose' else app_phylum_zip_base64 }}
+
+    - name: Vote
+      include_role:
+        name: shiro_phylum_vote
+      vars:
+        shiro_phylum_vote_namespace: "{{ vote_namespace }}"
+        shiro_phylum_vote_action: "{{ vote_action }}"
+        shiro_phylum_vote_version: "{{ vote_version }}"
+        shiro_phylum_vote_fingerprint: "{{ vote_fingerprint }}"
+        shiro_phylum_vote_fits: "{{ vote_fits }}"
+        shiro_phylum_vote_source: "{{ vote_source }}"
+        shiro_phylum_vote_emergency: "{{ vote_emergency }}"
+        shiro_phylum_vote_reason: "{{ vote_reason }}"
+        shiro_phylum_vote_charter: "{{ vote_charter }}"
+        shiro_phylum_vote_charter_id: "{{ vote_charter_id }}"

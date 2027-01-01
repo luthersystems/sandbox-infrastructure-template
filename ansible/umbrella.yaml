@@ -5,6 +5,7 @@
   become: no
   vars_files:
     - vars/common.yaml
+    - vars/fabric_network_vars.yaml
     - vars/phylum_vars.yaml
     - vars/umbrella.yaml
   roles:

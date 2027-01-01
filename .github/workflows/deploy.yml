@@ -27,6 +27,10 @@ on:
           - dlt-provision.yaml
           - substrate_upgrade.yaml
           - fabric_upgrade.yaml
+          - vote_portal.yaml
+          - phylum_vote.yaml
+          - phylum_propose.yaml
+          - phylum_approve.yaml
       check_mode:
         required: true
         description: Use check mode
@@ -45,6 +49,51 @@ on:
           - "1"
           - "2"
           - "3"
+      vote_action:
+        required: false
+        description: "phylum_vote.yaml: what to do (docs/voting.md)"
+        default: status
+        type: choice
+        options:
+          - status
+          - withdraw
+          - withdraw-proposal
+          - propose-charter
+          - propose-end
+          - accept-charter
+      vote_org:
+        required: false
+        description: "phylum_*.yaml: the organization that votes, as org2 (empty: the first)"
+        type: string
+      vote_version:
+        required: false
+        description: "phylum_propose.yaml, phylum_approve.yaml: the phylum version"
+        type: string
+      vote_fingerprint:
+        required: false
+        description: "phylum_approve.yaml: fingerprint of your own build of the reviewed code"
+        type: string
+      vote_reason:
+        required: false
+        description: "phylum_*.yaml: reason, which every organization can read for ever"
+        type: string
+      vote_fits:
+        required: false
+        description: "phylum_propose.yaml: how the version fits the charter"
+        type: string
+      vote_source:
+        required: false
+        description: "phylum_propose.yaml: link to the source"
+        type: string
+      vote_charter_id:
+        required: false
+        description: "phylum_vote.yaml with accept-charter: the charter proposal"
+        type: string
+      vote_emergency:
+        required: false
+        description: "phylum_propose.yaml: propose as an emergency"
+        default: false
+        type: boolean
 jobs:
   deploy:
     runs-on: ubuntu-22.04
@@ -55,6 +104,18 @@ jobs:
       ENVIRONMENT: ${{ github.event.inputs.environment || 'default' }}
       CHECK_MODE: ${{ github.event.inputs.check_mode || 'false' }}
       VERBOSITY: ${{ github.event.inputs.verbosity || '0' }}
+      # Read from the environment, never pasted into the command below: these
+      # are free text.
+      VOTE_ACTION: ${{ github.event.inputs.vote_action == 'propose-end' && 'propose-charter' || github.event.inputs.vote_action }}
+      VOTE_CHARTER: ${{ github.event.inputs.vote_action == 'propose-end' && 'end' || '' }}
+      VOTE_ORG: ${{ github.event.inputs.vote_org }}
+      VOTE_VERSION: ${{ github.event.inputs.vote_version }}
+      VOTE_FINGERPRINT: ${{ github.event.inputs.vote_fingerprint }}
+      VOTE_REASON: ${{ github.event.inputs.vote_reason }}
+      VOTE_FITS: ${{ github.event.inputs.vote_fits }}
+      VOTE_SOURCE: ${{ github.event.inputs.vote_source }}
+      VOTE_CHARTER_ID: ${{ github.event.inputs.vote_charter_id }}
+      VOTE_EMERGENCY: ${{ github.event.inputs.vote_emergency }}
     permissions:
       id-token: write # Required for OIDC authentication
       contents: read # This is required for actions/checkout@v4

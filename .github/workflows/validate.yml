@@ -231,6 +231,7 @@ jobs:
           bash tests/test-provider-selection.sh
           bash tests/test-template-version.sh
           bash tests/test-fabric-collections.sh
+          bash tests/test-phylum-voting.sh
 
   # The one check the main ruleset requires from this workflow. It needs
   # every job, so "terraform validate (cloud-provision GCP)" and each matrix

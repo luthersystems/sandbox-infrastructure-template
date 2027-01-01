@@ -5,6 +5,59 @@ k8s_fabric_orderer_cli: true
 k8s_fabric_peer_org_names: "{{ org_names }}"
 k8s_fabric_peer_org_size: "{{ num_peers }}"
 
+# The organizations that this repository deploys, in the shape the channel and
+# chaincode roles take: one list, so a network of one organization and a
+# network of several run the same plays. peers is how many of an
+# organization's peers run the chaincode.
+#
+# The default is the first organization only, although org_names can have
+# more: the plays deployed only org1 until fabric_org_names existed, and a
+# running network must not get peers and an endorsement policy for the others
+# by an update of this repository. A network turns the others on with
+# fabric_org_names: "{{ org_names }}" in its inventory (docs/voting.md).
+fabric_orgs: >-
+  {%- set orgs = [] -%}
+  {%- for org in fabric_org_names | default(org_names[:1]) -%}
+  {%- set _ = orgs.append({'name': org, 'msp': org | capitalize ~ 'MSP', 'peers': 1}) -%}
+  {%- endfor -%}
+  {{ orgs }}
+
+# Every organization whose peers endorse. An operator that runs only its own
+# organization, on a network that others share, sets
+# fabric_network_org_names in its inventory to all of them.
+fabric_endorsing_orgs: >-
+  {%- set orgs = [] -%}
+  {%- for org in fabric_network_org_names | default(fabric_orgs | map(attribute='name') | list) -%}
+  {%- set _ = orgs.append({'org': org, 'mspID': org | capitalize ~ 'MSP'}) -%}
+  {%- endfor -%}
+  {{ orgs }}
+
+# The endorsing organizations that other operators run. The channel wants a
+# majority of its members to endorse a new chaincode definition, so the commit
+# asks their peers too.
+fabric_external_orgs: >-
+  {%- set orgs = [] -%}
+  {%- for org in fabric_endorsing_orgs if org.org not in (fabric_orgs | map(attribute='name') | list) -%}
+  {%- set _ = orgs.append({'name': org.org, 'domain': org.org ~ '.' ~ k8s_fabric_network_domain_root}) -%}
+  {%- endfor -%}
+  {{ orgs }}
+
+# Whose peers must endorse a transaction. With several organizations, more
+# than half of them: then no single one can change the ledger, or the count of
+# a vote, alone. With one organization it is the policy these networks always
+# had, letter for letter, because another text is another chaincode
+# definition. An inventory can set fabric_endorsement_policy. Changing it on a
+# running network takes effect with the next substrate_chaincode_version: mars
+# commits a definition once per version.
+fabric_chaincode_endorsement_policy: >-
+  {%- set members = fabric_endorsing_orgs | map(attribute='mspID') | map('regex_replace', '^(.*)$', "'\\1.member'") | join(',') -%}
+  {%- set n = fabric_endorsing_orgs | length -%}
+  {{ fabric_endorsement_policy | default('OR(' ~ members ~ ')' if n == 1 else 'OutOf(' ~ (n // 2 + 1) ~ ',' ~ members ~ ')', true) }}
+
+# How shiroclient reaches the peers that endorse. The Fabric SDK asks only the
+# organization's own peer; the peer's Gateway service finds the others.
+fabric_shiroclient_client_mode: "{{ 'gateway' if fabric_endorsing_orgs | length > 1 else '' }}"
+
 k8s_fabric_network_azs: "{{ eks_cluster_azs }}"
 
 k8s_fabric_peer_chaincode_invoke_timeout: 5s

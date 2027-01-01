@@ -7,11 +7,18 @@
   vars_files:
     - vars/common.yaml
     - vars/fabric_network_vars.yaml
-  roles:
-    - role: k8s_fabric_ca
-      k8s_fabric_ca_org: org1
-      k8s_fabric_ca_keyfile: priv_sk
-      k8s_fabric_ca_separate_pvc: true
-      k8s_fabric_ca_az: "{{k8s_fabric_network_azs[0]}}"
-      k8s_fabric_ca_crypto_config: "{{k8s_fabric_crypto_config}}"
-      k8s_fabric_ca_crypto_config_secret_name: fabric-crypto-config
+  tasks:
+    - name: CA of each organization
+      include_role:
+        name: k8s_fabric_ca
+      vars:
+        k8s_fabric_ca_org: "{{org.name}}"
+        k8s_fabric_ca_keyfile: priv_sk
+        k8s_fabric_ca_separate_pvc: true
+        k8s_fabric_ca_az: "{{k8s_fabric_network_azs[0]}}"
+        k8s_fabric_ca_crypto_config: "{{k8s_fabric_crypto_config}}"
+        k8s_fabric_ca_crypto_config_secret_name: fabric-crypto-config
+      loop: "{{fabric_orgs}}"
+      loop_control:
+        loop_var: org
+        label: "{{org.name}}"

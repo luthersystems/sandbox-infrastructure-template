@@ -1,0 +1,8 @@
+---
+# Propose a phylum version without a deploy, or propose to go back to one that
+# ran before. A deploy of a new version proposes it too, so this is for a
+# proposal ahead of the deploy, or by another organization than the first.
+# VOTE_ORG and VOTE_VERSION say who and what (docs/voting.md).
+- import_playbook: phylum_vote.yaml
+  vars:
+    vote_playbook_action: propose

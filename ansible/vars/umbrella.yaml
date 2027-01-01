@@ -48,9 +48,15 @@ umbrella_values:
       license: "{{ substrate_license }}"
     phylum:
       name: "{{ phylum_name }}"
-      version: "{{ phylum_version }}"
+      version: "{{ phylum_gateway_version }}"
+    sdk:
+      clientMode: "{{ fabric_shiroclient_client_mode }}"
+      network:
+        org: "{{ shiroclient_cli_org }}"
+        mspID: "{{ shiroclient_cli_msp }}"
+        otherOrgs: "{{ shiroclient_cli_other_orgs }}"
     dlt:
-      organization: org1
+      organization: "{{ shiroclient_cli_org }}"
       domain: "{{ umbrella_fabric_domain }}"
       cryptoConfigSecret: "{{k8s_fabric_crypto_config}}"
     verbose: true
@@ -58,7 +64,8 @@ umbrella_values:
     image:
       tag: "{{connectorhub_version}}"
     dlt:
-      organization: org1
+      mspID: "{{ shiroclient_cli_msp }}"
+      organization: "{{ shiroclient_cli_org }}"
       domain: "{{ umbrella_fabric_domain }}"
       cryptoConfigSecret: "{{k8s_fabric_crypto_config}}"
     serviceAccount:

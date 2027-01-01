@@ -10,18 +10,14 @@
     - vars/phylum_vars.yaml
   roles:
     - role: k8s_fabric_channel
-      k8s_fabric_channel_orgs:
-        - name: org1
-          msp: Org1MSP
+      k8s_fabric_channel_orgs: "{{fabric_orgs}}"
     - role: k8s_fabric_chaincode
       k8s_fabric_chaincode_name: com_luthersystems_chaincode_substrate01
       k8s_fabric_chaincode_version: "{{substrate_chaincode_version}}"
-      k8s_fabric_chaincode_endorsement_policy: "OR('Org1MSP.member')"
+      k8s_fabric_chaincode_endorsement_policy: "{{fabric_chaincode_endorsement_policy}}"
       k8s_fabric_chaincode_ccaas: yes
-      k8s_fabric_chaincode_orgs:
-        - name: org1
-          msp: Org1MSP
-          peers: 1
+      k8s_fabric_chaincode_orgs: "{{fabric_orgs}}"
+      k8s_fabric_chaincode_external_orgs: "{{fabric_external_orgs}}"
       k8s_fabric_chaincode_azs: "{{k8s_fabric_network_azs}}"
     - role: shiroclient_cli
       shiroclient_cli_license: "{{substrate_license}}"
