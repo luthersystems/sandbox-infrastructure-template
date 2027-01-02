@@ -61,6 +61,8 @@ on:
           - propose-charter
           - propose-end
           - accept-charter
+          - withdraw-charter
+          - adopt-charter
       vote_org:
         required: false
         description: "phylum_*.yaml: the organization that votes, as org2 (empty: the first)"
@@ -87,7 +89,7 @@ on:
         type: string
       vote_charter_id:
         required: false
-        description: "phylum_vote.yaml with accept-charter: the charter proposal"
+        description: "phylum_vote.yaml with accept-charter or adopt-charter: the charter proposal"
         type: string
       vote_emergency:
         required: false

@@ -81,7 +81,11 @@ chaincode. After that, each of the others runs the same deploy once more. A new
    whose deploy installed the first phylum version. The last one turns voting
    on.
 
-`propose-end`, and then `accept-charter` by enough votes, turns it off.
+A later charter change waits for the time that the charter says after its last
+vote. Then `adopt-charter` with the ID puts it into effect.
+
+To turn voting off: `propose-end`, then `accept-charter` by enough votes, and
+after the wait `adopt-charter`.
 
 An example for three organizations that one operator runs:
 
@@ -91,9 +95,11 @@ fabric_org_names: "{{ org_names }}"
 phylum_vote_charter:
   purpose: Settle claims between the members.
   code: majority
-  notice_hours: 72
-  emergency: two-thirds
-  charter: two-thirds
+  wait: 48h # from the approval until a change can take effect, 0h for none
+  # Of three equal votes, majority and two-thirds are both 2. So only "all"
+  # makes an emergency, which skips the wait, harder than a regular change.
+  emergency: all
+  charter: all
   forced: { may: go-back, msp: Org1MSP }
   voters:
     - { msp: Org1MSP, name: Northwind Insurance, votes: 1 }
@@ -117,7 +123,10 @@ vote_portals:
    `WAITING FOR VOTES, not an error`. The application is not rolled.
 2. Each organization reviews the code and approves it, in its portal or with
    `phylum_approve.yaml`.
-3. Run the same deploy again. It makes the version live, runs its migrations
+3. The version waits for the time that the charter says (`wait`). An
+   organization that approved it can cancel it in this time: `phylum_vote.yaml`
+   with `withdraw`, or the portal. An emergency has no wait.
+4. Run the same deploy again. It makes the version live, runs its migrations
    and rolls the application.
 
 ## The vote playbooks
@@ -126,7 +135,7 @@ vote_portals:
 | --- | --- |
 | `phylum_propose.yaml` | Propose a version with no deploy, or propose to go back to an earlier one. |
 | `phylum_approve.yaml` | Approve a proposed version for one organization. |
-| `phylum_vote.yaml` | Show the vote. With an action: `withdraw`, `withdraw-proposal`, `propose-charter`, `accept-charter`. |
+| `phylum_vote.yaml` | Show the vote. With an action: `withdraw`, `withdraw-proposal`, `propose-charter`, `accept-charter`, `withdraw-charter`, `adopt-charter`. |
 | `vote_portal.yaml` | Install the portals. |
 
 The Deploy workflow has each playbook, with an input for each value. From a
