@@ -46,6 +46,8 @@ Variables in `ansible/vars/` and `ansible/inventories/default/group_vars/all/`.
 
 `ansible/vars/fabric_network_vars.yaml` completes the private data collections of `fabric.yaml` (`fabric_collections_base64`, which the plays pass to `k8s_fabric_cli`): it adds `connectorhub` when a project's file lacks it. The builder writes `fabric.yaml` once per project, and substrate needs the new collection (substrate#1298), so without this each existing project would need a change by hand. `tests/test-fabric-collections.sh` pins it.
 
+The organizations of the Fabric network come from one list, `fabric_orgs` in `ansible/vars/fabric_network_vars.yaml`: never name an organization in a play. It has only the first organization unless the inventory sets `fabric_org_names`, so that an update of this repository never changes a running network. `phylum_propose.yaml`, `phylum_approve.yaml`, `phylum_vote.yaml` and `vote_portal.yaml` serve networks where the organizations vote on the phylum version (`docs/voting.md`). Their values come from `VOTE_*` environment variables, which the `mars` wrapper forwards. `tests/test-phylum-voting.sh` pins all of it, and that a network that sets nothing stays the same.
+
 ### Shell Utilities
 
 `shell_utils.sh` provides: cloud provider detection (`getCloudProvider`, `isAWS`, `isGCP`), GCP credential management (`setupCloudEnv`/`cleanupCloudEnv`), the `marsInfra` call to the mars `infra-*` commands that hold every -infra repo git step (luthersystems/mars `docs/infra-repo.md`), and tfvar access (`getTfVar`, `mustGetTfVar`).

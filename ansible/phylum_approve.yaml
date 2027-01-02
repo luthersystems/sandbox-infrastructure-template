@@ -1,0 +1,7 @@
+---
+# Approve a proposed phylum version for one organization. VOTE_FINGERPRINT is
+# the fingerprint of the code that the organization reviewed, from its own
+# build and not from the proposal (docs/voting.md).
+- import_playbook: phylum_vote.yaml
+  vars:
+    vote_playbook_action: approve

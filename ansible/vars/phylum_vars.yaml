@@ -9,3 +9,17 @@ app_phylum_zip_base64: "{{lookup('file', 'phyla/app-' + phylum_version + '.zip')
 app_bootstrap_yaml:
   environment: "{{ luther_env }}"
   project_id: "{{ project_id }}"
+
+# The organization that installs the phylum and runs the application: the
+# first one that this repository deploys.
+shiroclient_cli_org: "{{ fabric_orgs[0].name }}"
+shiroclient_cli_msp: "{{ fabric_orgs[0].msp }}"
+shiroclient_cli_client_mode: "{{ fabric_shiroclient_client_mode }}"
+shiroclient_cli_other_orgs: "{{ fabric_endorsing_orgs | rejectattr('org', 'equalto', shiroclient_cli_org) | list }}"
+
+# The version the application's gateway calls. Without voting it is this
+# repository's version, as always. With voting (phylum_voting: true in the
+# inventory, docs/voting.md) the organizations decide which version is live,
+# and the others stop answering at that moment. A gateway on a fixed version
+# would then fail every request until the next deploy.
+phylum_gateway_version: "{{ 'latest' if phylum_voting | default(false) | bool else phylum_version }}"

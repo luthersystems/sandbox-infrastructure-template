@@ -1,0 +1,18 @@
+---
+# The values of ansible/phylum_vote.yaml, from the environment.
+# phylum_propose.yaml and phylum_approve.yaml set vote_playbook_action. They
+# cannot set vote_action itself: Ansible puts this file above their vars.
+vote_action: "{{ vote_playbook_action | default(lookup('env', 'VOTE_ACTION'), true) | default('status', true) }}"
+vote_org: "{{ lookup('env', 'VOTE_ORG') | default(fabric_orgs[0].name, true) }}"
+vote_version: "{{ lookup('env', 'VOTE_VERSION') }}"
+vote_fingerprint: "{{ lookup('env', 'VOTE_FINGERPRINT') }}"
+vote_fits: "{{ lookup('env', 'VOTE_FITS') }}"
+vote_source: "{{ lookup('env', 'VOTE_SOURCE') }}"
+vote_emergency: "{{ lookup('env', 'VOTE_EMERGENCY') | default('false', true) }}"
+vote_reason: "{{ lookup('env', 'VOTE_REASON') }}"
+# propose-charter proposes the inventory's phylum_vote_charter, so that the
+# charter is reviewed in a pull request like the rest of the network.
+# VOTE_CHARTER=end proposes to end voting.
+vote_charter: "{{ 'end' if lookup('env', 'VOTE_CHARTER') == 'end' else phylum_vote_charter | default('') }}"
+vote_charter_id: "{{ lookup('env', 'VOTE_CHARTER_ID') }}"
+vote_namespace: "{{ 'shiroclient-cli' if vote_org == fabric_orgs[0].name else 'shiroclient-cli-' ~ vote_org }}"

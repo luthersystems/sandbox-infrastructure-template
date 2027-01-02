@@ -69,6 +69,17 @@ if [ -n "${TF_LOG+x}" ]; then
   ENV_VARS="-e TF_LOG=$TF_LOG $ENV_VARS"
 fi
 
+# The values of ansible/phylum_vote.yaml: mars ansible-playbook takes no extra
+# vars. By name only, so that docker reads each value itself and a reason of
+# several words stays one value.
+for name in VOTE_ACTION VOTE_ORG VOTE_VERSION VOTE_FINGERPRINT VOTE_FITS \
+  VOTE_SOURCE VOTE_EMERGENCY VOTE_REASON VOTE_CHARTER VOTE_CHARTER_ID; do
+  if [ -n "${!name:-}" ]; then
+    export "${name?}"
+    ENV_VARS="-e $name $ENV_VARS"
+  fi
+done
+
 DOCKER_TERM_VARS=-i
 if [ -t 1 ] && [ ! -p /dev/stdin ]; then
   DOCKER_TERM_VARS=-it

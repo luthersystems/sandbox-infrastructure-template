@@ -1,0 +1,27 @@
+---
+# The voting portal: one for each organization that has an entry in the
+# inventory's vote_portals (docs/voting.md).
+- name: Provision the voting portals
+  gather_facts: true
+  hosts: tag_Component_bastion
+  become: no
+  become_user: root
+  vars_files:
+    - vars/common.yaml
+    - vars/fabric_network_vars.yaml
+    - vars/phylum_vars.yaml
+  tasks:
+    - name: Voting portal of each organization
+      include_role:
+        name: shiroclient_vote_portal
+      vars:
+        shiroclient_vote_portal_org: "{{ org.name }}"
+        shiroclient_vote_portal_msp: "{{ org.msp }}"
+        shiroclient_vote_portal_config: "{{ vote_portals[org.name] }}"
+        shiroclient_vote_portal_other_orgs: "{{ fabric_endorsing_orgs | rejectattr('org', 'equalto', org.name) | list }}"
+        shiroclient_vote_portal_license: "{{ substrate_license }}"
+        shiroclient_vote_portal_crypto_config: "{{ k8s_fabric_crypto_config }}"
+      loop: "{{ fabric_orgs | selectattr('name', 'in', vote_portals | default({})) | list }}"
+      loop_control:
+        loop_var: org
+        label: "{{ org.name }}"
